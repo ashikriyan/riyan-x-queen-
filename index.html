@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIYAN SMM — Full Services Panel</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --text: #eef2ff;
+      --muted: #9fb0d9;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: var(--card); border: 1px solid var(--border);
+      padding: 16px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .wallet-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; text-align: right;
+    }
+    .wallet-box strong { display: block; font-size: 1.15rem; color: var(--accent-2); }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 5px; }
+    input, select, button {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 0.94rem;
+    }
+    input, select { background: var(--card-2); color: var(--text); }
+    button {
+      background: var(--accent); color: #06101f; font-weight: 700;
+      cursor: pointer; border: none; margin-top: 14px;
+    }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
+    button.small-btn { width: auto; padding: 6px 10px; font-size: 0.8rem; margin-top: 0; background: var(--warn); color: #111; }
+    .summary {
+      background: var(--card-2); border: 1px dashed var(--border);
+      border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 0.9rem; line-height: 1.45;
+    }
+    .upi-box {
+      background: var(--card-2); border-radius: 10px; padding: 12px;
+      font-size: 0.88rem; line-height: 1.5; border: 1px solid var(--border);
+    }
+    .status-msg {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.88rem; white-space: pre-wrap;
+    }
+    .table-wrap { max-height: 360px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--card); }
+    .badge { padding: 3px 7px; border-radius: 6px; font-size: 0.75rem; background: var(--card-2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>RIYAN SMM</h1>
+        <p>All-in-One SMM Panel • Manual UPI: <strong>Haquedeepika@fam</strong></p>
+      </div>
+      <div class="wallet-box">
+        <span>Panel Balance</span>
+        <strong id="panelBalance">₹0.00</strong>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>नया ऑर्डर लगाएँ (New Order)</h2>
+          <form id="orderForm">
+            <label for="catFilter">Category चुनें</label>
+            <select id="catFilter">
+              <option value="ALL">सभी Categories</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Instagram">Instagram</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Twitter">Twitter</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Other">Digital / Height / Other</option>
+            </select>
+
+            <label for="serviceSelect">सर्विस चुनें</label>
+            <select id="serviceSelect"></select>
+
+            <label for="linkInput">Link / @username / Target</label>
+            <input id="linkInput" type="text" placeholder="https://t.me/channel/12 या @username" required />
+
+            <label for="qtyInput">Quantity</label>
+            <input id="qtyInput" type="number" min="1" value="100" required />
+
+            <div class="summary" id="orderSummary"></div>
+
+            <button type="submit">ऑर्डर सबमिट करें</button>
+          </form>
+          <div class="status-msg" id="statusBox">तैयार: CONFIG.API_KEY में अपनी असली API Key डालकर टेस्ट करें।</div>
+        </div>
+
+        <div class="card">
+          <h2>ऑर्डर हिस्ट्री &amp; Refill</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Service</th>
+                  <th>Qty</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Refill</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>बैलेंस जोड़ें (Manual UPI)</h2>
+          <div class="upi-box">
+            UPI ID: <strong>Haquedeepika@fam</strong><br />
+            पेमेंट के बाद नीचे राशि (₹) और UTR/नोट डालकर बैलेंस अपडेट करें।
+          </div>
+          <label for="addAmountInput">राशि (₹)</label>
+          <input id="addAmountInput" type="number" min="1" step="0.01" placeholder="100" />
+          <label for="utrInput">UTR / Transaction Note (Optional)</label>
+          <input id="utrInput" type="text" placeholder="UTR नंबर या नोट" />
+          <button type="button" id="addBalanceBtn">बैलेंस जोड़ें</button>
+          <button type="button" class="secondary" id="checkApiBtn">Supplier API Test करें</button>
+        </div>
+
+        <div class="card">
+          <h2>सेव्ड सर्विसेज़ (<span id="serviceCount">0</span>)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SID</th>
+                  <th>Name</th>
+                  <th>Rate</th>
+                </tr>
+              </thead>
+              <tbody id="servicesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      API_URL: "https://socialfanss.com/api/v2",
+      API_KEY: "YOUR_SOCIALFANSS_API_KEY",
+      SERVICES: [
+        // Telegram
+        { id: 7346, name: "Telegram Channel/Group Members (No Refill) - 10k/D", category: "Telegram", rate: 35.25, min: 100, max: 500000 },
+        { id: 7423, name: "Telegram Channel/Group Members [Stable one] 30days RG - 50k/day", category: "Telegram", rate: 26.78, min: 500, max: 70000 },
+        { id: 7225, name: "Telegram Post Views [Working Good] - 500k/D Speed", category: "Telegram", rate: 0.29, min: 10, max: 100000 },
+        { id: 7339, name: "Telegram Post Views [1 Post]", category: "Telegram", rate: 0.29, min: 10, max: 100000 },
+        { id: 7269, name: "Telegram Channel/Group Members [30days RG] - 50k/day", category: "Telegram", rate: 186.28, min: 100, max: 100000 },
+        { id: 2480, name: "Telegram Post View - LAST 50 POST [5M]", category: "Telegram", rate: 32.49, min: 10, max: 120000 },
+        { id: 2476, name: "Telegram Post View - LAST 1 POST [5M]", category: "Telegram", rate: 0.28, min: 100, max: 500000 },
+        { id: 2477, name: "Telegram Post View - LAST 5 POST [5M]", category: "Telegram", rate: 4.62, min: 100, max: 500000 },
+        { id: 2478, name: "Telegram Post View - LAST 10 POST [5M]", category: "Telegram", rate: 7.50, min: 10, max: 10000000 },
+        { id: 2481, name: "Telegram Post View - LAST 100 POST [5M]", category: "Telegram", rate: 64.09, min: 10, max: 120000 },
+        { id: 2482, name: "Telegram Post Views [1 Post]", category: "Telegram", rate: 0.30, min: 10, max: 100000 },
+        { id: 2483, name: "Telegram Post Views [Last Post]", category: "Telegram", rate: 15.42, min: 100, max: 500000 },
+        { id: 2484, name: "Telegram Post View - LAST 1 POST [1M][Best]", category: "Telegram", rate: 15.59, min: 100, max: 500000 },
+        { id: 2487, name: "Telegram Post Views [1 Post]", category: "Telegram", rate: 0.29, min: 10, max: 150000 },
+        { id: 2448, name: "Telegram Auto Post Views [5 Future Posts]", category: "Telegram", rate: 1.87, min: 10, max: 1000000 },
+        { id: 2451, name: "Telegram Auto Post Views [50 Future Posts]", category: "Telegram", rate: 104.49, min: 50, max: 1000000 },
+        { id: 2452, name: "Telegram Auto Post Views [100 Future Posts]", category: "Telegram", rate: 34.36, min: 10, max: 1000000 },
+        { id: 3547, name: "Telegram Channel/Group Members [30days RG] - 50k/day", category: "Telegram", rate: 37.77, min: 10, max: 1000000 },
+        { id: 4979, name: "Telegram Members [Good Quality] 20k/day Speed", category: "Telegram", rate: 39.25, min: 10, max: 1000000 },
+        { id: 2688, name: "Telegram Reaction View", category: "Telegram", rate: 8.84, min: 10, max: 1000000 },
+
+        // Instagram
+        { id: 3544, name: "Instagram Followers High Quality & Good Profile [100k+/D]", category: "Instagram", rate: 374.08, min: 10, max: 1000000 },
+        { id: 7455, name: "Instagram Followers [Old Account & NonDrop] - 365D RG", category: "Instagram", rate: 398.41, min: 50, max: 500000 },
+        { id: 6451, name: "Instagram Indian Followers [Real Profiles Looking] - 2k/day", category: "Instagram", rate: 327.15, min: 20, max: 1000000 },
+        { id: 3513, name: "Bluetick Badge Verification for your Account Instagram", category: "Instagram", rate: 799.00, min: 1, max: 1, perOrder: true },
+        { id: 7258, name: "Instagram Real Saves [Best One & Fast] - Instant Start", category: "Instagram", rate: 5.92, min: 10, max: 30000 },
+        { id: 3329, name: "Instagram Story Views [Indian Profile]", category: "Instagram", rate: 11.15, min: 100, max: 15000 },
+        { id: 901, name: "Instagram Story Vote Poll (Yes)", category: "Instagram", rate: 16.86, min: 100, max: 100000 },
+        { id: 902, name: "Instagram Story Vote Poll (No)", category: "Instagram", rate: 16.87, min: 100, max: 100000 },
+        { id: 6458, name: "Instagram Random Comments [0% Drop] - 15k/day Speed", category: "Instagram", rate: 74.57, min: 5, max: 1000000 },
+        { id: 2286, name: "Instagram Shares | Super Instant Start | Speed 2M/D", category: "Instagram", rate: 0.07, min: 100, max: 2147483647 },
+        { id: 7222, name: "Instagram Real Shares [Good Quality] - Instant", category: "Instagram", rate: 0.13, min: 10, max: 217545811 },
+        { id: 6456, name: "Instagram Likes S1 [Non-Drop & Best Quality] - 30k/day Speed", category: "Instagram", rate: 27.88, min: 10, max: 300000 },
+        { id: 4065, name: "Instagram Like s3 [Non Drop] Likes 300k/Day", category: "Instagram", rate: 67.94, min: 1, max: 200000 },
+        { id: 3545, name: "Instagram Followers [Faster Server & Lifetime Guaranteed] - 100k/D", category: "Instagram", rate: 366.92, min: 10, max: 1000000 },
+        { id: 3311, name: "Instagram Followers [Old Account] 365days RG - 100k/D", category: "Instagram", rate: 261.45, min: 10, max: 10000000 },
+
+        // YouTube
+        { id: 2837, name: "YouTube Watchtime Working [60 Min+ Video] [500-1k/H Day]", category: "YouTube", rate: 1806.21, min: 100, max: 4000 },
+        { id: 3316, name: "Youtube Watch Time [30 Min Length Video] [30days RG] [1k/day]", category: "YouTube", rate: 1863.66, min: 100, max: 4000 },
+        { id: 746, name: "Youtube Subscribers [0-2% Drop] [LIFETIME]", category: "YouTube", rate: 3322.09, min: 100, max: 100000 },
+        { id: 2674, name: "Youtube Subscribers [30Days Refill with button] 100-200/day", category: "YouTube", rate: 3158.71, min: 100, max: 500000 },
+        { id: 6452, name: "Youtube Views [Non Drop & High Quality] Ads Runs 500k/day", category: "YouTube", rate: 115.21, min: 3000, max: 100000000 },
+        { id: 6453, name: "Youtube Views [Good & Non-Drop] - 5k/day Speed", category: "YouTube", rate: 88.78, min: 10000, max: 100000000 },
+        { id: 6454, name: "YouTube Views [Best & Non-Drop] - 5k/day Speed", category: "YouTube", rate: 118.29, min: 500, max: 1000000 },
+        { id: 4107, name: "Youtube Views [Best & Non-Drop] [365days RG] 20k/day", category: "YouTube", rate: 103.61, min: 500, max: 1000000 },
+        { id: 1013, name: "Youtube Views Ads Run [Non Drop & Super Fast] [500k/day]", category: "YouTube", rate: 77.55, min: 40000, max: 100000000 },
+        { id: 732, name: "Youtube Views [Refill 365 D Guaranteed] [5k-10k/Day speed]", category: "YouTube", rate: 72.05, min: 10, max: 1000000 },
+        { id: 7236, name: "YouTube Video Views [Non Drop & Good Quality] R30 - 3k/D Speed", category: "YouTube", rate: 92.42, min: 100, max: 10000000 },
+        { id: 4108, name: "YouTube Likes [Best One] [Non-Drop & 30days RG] 10k/day", category: "YouTube", rate: 611.43, min: 10, max: 200000 },
+        { id: 2120, name: "Youtube Likes High Speed [Very Less Drop] Instant Start", category: "YouTube", rate: 542.63, min: 10, max: 75000 },
+        { id: 2121, name: "YouTube Likes [BEST & NON DROP] R30 [50k per day]", category: "YouTube", rate: 161.53, min: 10, max: 100000 },
+        { id: 2468, name: "YouTube Short Likes [5k-10k+/day Speed] [Instant Start]", category: "YouTube", rate: 362.75, min: 10, max: 100000 },
+        { id: 2469, name: "YouTube Short Likes [0-1/Hour] [Instant Start] [10k/day]", category: "YouTube", rate: 366.72, min: 10, max: 100000 },
+        { id: 2470, name: "Youtube Short Likes [30 Days Refill Guaranteed] [50K/Day]", category: "YouTube", rate: 377.28, min: 10, max: 100000 },
+        { id: 2472, name: "Youtube Shorts Likes [30 Days Refill Guaranteed] [50k+/day]", category: "YouTube", rate: 626.23, min: 10, max: 100000 },
+        { id: 2307, name: "YouTube - Share Lifetime Guaranteed", category: "YouTube", rate: 28.94, min: 100, max: 10000 },
+        { id: 2308, name: "Youtube Custom Comments [Instant Start]", category: "YouTube", rate: 468.15, min: 10, max: 100000 },
+        { id: 2309, name: "YouTube Comment Likes [Instant start]", category: "YouTube", rate: 53.18, min: 10, max: 10000 },
+        { id: 2313, name: "Youtube Real Custom Comments [Instant start]", category: "YouTube", rate: 292.71, min: 10, max: 100000 },
+
+        // Facebook
+        { id: 7292, name: "Facebook Video + Reel Views [Good Quality] Instant - 50k/D", category: "Facebook", rate: 7.52, min: 500, max: 10000000 },
+        { id: 7270, name: "Facebook Profile/Page Followers [Non Drop & Good] - 30k/D", category: "Facebook", rate: 28.56, min: 10, max: 1000000 },
+        { id: 4085, name: "Facebook Page Followers [Best One] [with Follow Button] 10k/day", category: "Facebook", rate: 1464.26, min: 10, max: 100000 },
+        { id: 3801, name: "Facebook Profile Followers [Non-Drop] [30RG] Instant", category: "Facebook", rate: 28.86, min: 10, max: 1000000 },
+        { id: 3807, name: "Facebook Page Followers [30 Refill Guaranteed] [20k/day Speed]", category: "Facebook", rate: 1287.95, min: 10, max: 100000 },
+        { id: 2833, name: "Facebook Post Likes [5-15k/day] [No Refill] [Max 3K]", category: "Facebook", rate: 23.12, min: 10, max: 1000000 },
+        { id: 2828, name: "Facebook Post Likes [New Updated 30RG] [Max 3K]", category: "Facebook", rate: 130.73, min: 50, max: 40000 },
+        { id: 2982, name: "Facebook Video Views [Instant start] | 3sec 30k/day |", category: "Facebook", rate: 9.10, min: 500, max: 10000000 },
+        { id: 4095, name: "Facebook Live Stream Views [15 Mins]", category: "Facebook", rate: 87.80, min: 10, max: 50000 },
+        { id: 4096, name: "Facebook Live Stream Views [30 Mins]", category: "Facebook", rate: 158.45, min: 50, max: 2000 },
+        { id: 4097, name: "Facebook Live Stream Views [45 Mins]", category: "Facebook", rate: 314.15, min: 50, max: 2000 },
+        { id: 4098, name: "Facebook Live Stream Views [60 Mins]", category: "Facebook", rate: 333.67, min: 50, max: 2000 },
+        { id: 4099, name: "Facebook Live Stream Views [90 Mins]", category: "Facebook", rate: 467.13, min: 50, max: 2000 },
+        { id: 4100, name: "Facebook Live Stream Views [120 Mins]", category: "Facebook", rate: 645.09, min: 50, max: 2000 },
+        { id: 4087, name: "Facebook Live Stream Views [30 Mins] Cheap", category: "Facebook", rate: 75.31, min: 10, max: 500000 },
+        { id: 4088, name: "Facebook Live Stream Views [60 Mins] Cheap", category: "Facebook", rate: 151.75, min: 10, max: 500000 },
+        { id: 2642, name: "Real 5 Comments [Active Accounts & HQ]", category: "Facebook", rate: 214.48, min: 1, max: 1, perOrder: true },
+        { id: 2643, name: "Real 10 Comments [Active Accounts & HQ]", category: "Facebook", rate: 406.02, min: 1, max: 1, perOrder: true },
+        { id: 2644, name: "Real 20 Comments [Active Accounts & HQ]", category: "Facebook", rate: 693.36, min: 1, max: 1, perOrder: true },
+        { id: 2645, name: "Real 50 Comments [Active Accounts & HQ]", category: "Facebook", rate: 1249.31, min: 1, max: 1, perOrder: true },
+        { id: 2646, name: "Real 100 Comments [Active Accounts & HQ]", category: "Facebook", rate: 2044.32, min: 1, max: 1, perOrder: true },
+        { id: 2242, name: "Facebook Post Shares [50k max] (0-12 hour Start)", category: "Facebook", rate: 272.69, min: 100, max: 10000000 },
+        { id: 2243, name: "Facebook Post Shares (0-1 hour Start) (3k/Day)", category: "Facebook", rate: 1254.36, min: 100, max: 1000000 },
+
+        // Twitter
+        { id: 853, name: "Twitter Followers Good Quality [Targeted] 50k+/day", category: "Twitter", rate: 1115.46, min: 50, max: 100000 },
+        { id: 2528, name: "Twitter Real Likes [10K/Day Speed]", category: "Twitter", rate: 270.73, min: 50, max: 100000 },
+        { id: 2529, name: "Twitter Likes [Good Speed] [10k-20k/day Speed]", category: "Twitter", rate: 264.00, min: 50, max: 100000 },
+        { id: 928, name: "Twitter Real Video Views [Super Fast] [100K/Hr] Instant", category: "Twitter", rate: 1.81, min: 100, max: 100000000 },
+        { id: 929, name: "Twitter Real Video Views [Super Fast] [100K/Hr] Instant v2", category: "Twitter", rate: 3.02, min: 100, max: 100000000 },
+
+        // TikTok
+        { id: 6475, name: "Tiktok Followers [High Quality & Non-Drop] 365RG - 80k/day", category: "TikTok", rate: 204.15, min: 10, max: 100000 },
+        { id: 989, name: "Tiktok views Emergency [super Fast]", category: "TikTok", rate: 6.03, min: 100, max: 1000000 },
+
+        // Digital / Height / Other
+        { id: 4159, name: "Andrew Tate Courses [Welcome to Real World]", category: "Other", rate: 99.00, min: 1, max: 1, perOrder: true },
+        { id: 5627, name: "Hacking A to Z Bundle Courses", category: "Other", rate: 299.00, min: 1, max: 1, perOrder: true },
+        { id: 5006, name: "Forex & Indian Market Courses [TAMIL Mentors]", category: "Other", rate: 1499.00, min: 1, max: 1, perOrder: true },
+        { id: 4152, name: "All Pro Forex Trading Bundle Courses", category: "Other", rate: 1799.78, min: 1, max: 1, perOrder: true },
+        { id: 4151, name: "FOREX PRO MENTOR TRADING COURSES [English]", category: "Other", rate: 1899.00, min: 1, max: 1, perOrder: true },
+        { id: 6358, name: "Sexual Education Top 5 Ebooks", category: "Other", rate: 169.00, min: 1, max: 1, perOrder: true },
+        { id: 5638, name: "Secret Enhance Videos Your Sexual Life", category: "Other", rate: 249.00, min: 1, max: 1, perOrder: true },
+        { id: 6465, name: "Canva Pro [1 Year Package]", category: "Other", rate: 99.68, min: 1, max: 1, perOrder: true },
+        { id: 6464, name: "Whatsapp Bulk Message Sender Software", category: "Other", rate: 299.00, min: 1, max: 1, perOrder: true },
+        { id: 4150, name: "CANVA PRO [LIFETIME PACKAGE]", category: "Other", rate: 189.65, min: 1, max: 1, perOrder: true },
+        { id: 5628, name: "WhatsApp Number + OTP Providing LIFETIME", category: "Other", rate: 179.50, min: 1, max: 1, perOrder: true },
+        { id: 6446, name: "Canva Reselling Admin Panel Account", category: "Other", rate: 2998.50, min: 1, max: 1, perOrder: true },
+        { id: 6460, name: "A to Z Social Media Application OTP Providing Server", category: "Other", rate: 1495.85, min: 1, max: 1, perOrder: true },
+        { id: 5626, name: "Netflix Premium 4k HD Tricks", category: "Other", rate: 199.00, min: 1, max: 1, perOrder: true },
+        { id: 5625, name: "Netflix Premium 4K (Ultra HD) 3months Access", category: "Other", rate: 349.50, min: 1, max: 1, perOrder: true },
+        { id: 7327, name: "6FT6_Method_1", category: "Other", rate: 46.65, min: 1, max: 1, perOrder: true },
+        { id: 7328, name: "DRAGON METHOD", category: "Other", rate: 39.87, min: 1, max: 1, perOrder: true },
+        { id: 7329, name: "Formula 188cm", category: "Other", rate: 55.73, min: 1, max: 1, perOrder: true },
+        { id: 7330, name: "ELEVATE METHOD", category: "Other", rate: 46.74, min: 1, max: 1, perOrder: true },
+        { id: 7331, name: "GIANT METHOD", category: "Other", rate: 38.57, min: 1, max: 1, perOrder: true },
+        { id: 7332, name: "The Bamboo Method for height", category: "Other", rate: 42.48, min: 1, max: 1, perOrder: true },
+        { id: 7333, name: "The Brutual Method", category: "Other", rate: 38.49, min: 1, max: 1, perOrder: true },
+        { id: 7334, name: "WOLF METHOD", category: "Other", rate: 52.46, min: 1, max: 1, perOrder: true },
+        { id: 7335, name: "ALL IN ONE (COMBO PACK) Increase Height Method", category: "Other", rate: 195.36, min: 1, max: 1, perOrder: true }
+      ]
+    };
+
+    const STORAGE_KEYS = {
+      BALANCE: "riyan_smm_balance_v2",
+      ORDERS: "riyan_smm_orders_v2"
+    };
+
+    let balance = parseFloat(localStorage.getItem(STORAGE_KEYS.BALANCE) || "0");
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]");
+
+    const catFilter = document.getElementById("catFilter");
+    const serviceSelect = document.getElementById("serviceSelect");
+    const linkInput = document.getElementById("linkInput");
+    const qtyInput = document.getElementById("qtyInput");
+    const orderSummary = document.getElementById("orderSummary");
+    const statusBox = document.getElementById("statusBox");
+    const panelBalanceEl = document.getElementById("panelBalance");
+    const ordersBody = document.getElementById("ordersBody");
+    const servicesBody = document.getElementById("servicesBody");
+    const serviceCountEl = document.getElementById("serviceCount");
+
+    function setStatus(msg) {
+      statusBox.textContent = msg;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.BALANCE, String(balance));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      renderAll();
+    }
+
+    function getFilteredServices() {
+      const cat = catFilter.value;
+      if (cat === "ALL") return CONFIG.SERVICES;
+      return CONFIG.SERVICES.filter(s => s.category === cat);
+    }
+
+    function getSelectedService() {
+      const list = getFilteredServices();
+      const id = Number(serviceSelect.value);
+      return list.find(s => s.id === id) || list[0] || CONFIG.SERVICES[0];
+    }
+
+    function calcCost(service, qty) {
+      if (service.perOrder) return qty * Number(service.rate);
+      return (qty / 1000) * Number(service.rate);
+    }
+
+    function updateSummary() {
+      const s = getSelectedService();
+      const qty = Math.max(0, Number(qtyInput.value) || 0);
+      const total = calcCost(s, qty);
+      qtyInput.min = s.min;
+      qtyInput.max = s.max;
+      const unitLabel = s.perOrder ? "per Order" : "per 1000";
+      orderSummary.innerHTML =
+        `SID: <strong>${s.id}</strong> | Category: <strong>${s.category}</strong><br>` +
+        `Min: <strong>${s.min}</strong> | Max: <strong>${s.max}</strong> | Rate (${unitLabel}): <strong>₹${Number(s.rate).toFixed(2)}</strong><br>` +
+        `Total Amount: <strong>₹${total.toFixed(2)}</strong>`;
+    }
+
+    async function callSupplierApi(params) {
+      const formData = new URLSearchParams({
+        key: CONFIG.API_KEY,
+        ...params
+      });
+      const res = await fetch(CONFIG.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      });
+      return await res.json();
+    }
+
+    function renderServices() {
+      const list = getFilteredServices();
+      serviceCountEl.textContent = String(list.length);
+
+      serviceSelect.innerHTML = list.map(
+        s => `<option value="${s.id}">[#${s.id}] ${s.name} — ₹${Number(s.rate).toFixed(2)}/${s.perOrder ? "order" : "1k"}</option>`
+      ).join("");
+
+      servicesBody.innerHTML = list.map(
+        s => `<tr><td>${s.id}</td><td>${s.name}</td><td>₹${Number(s.rate).toFixed(2)}</td></tr>`
+      ).join("");
+      updateSummary();
+    }
+
+    function renderOrders() {
+      panelBalanceEl.textContent = `₹${balance.toFixed(2)}`;
+      if (!orders.length) {
+        ordersBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">अभी कोई ऑर्डर नहीं है।</td></tr>`;
+        return;
+      }
+      ordersBody.innerHTML = orders.map((o, idx) => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${o.serviceName} (${o.serviceId})</td>
+          <td>${o.quantity}</td>
+          <td>₹${Number(o.amount).toFixed(2)}</td>
+          <td><span class="badge">${o.status}</span>${o.refillId ? `<br><small>Refill: #${o.refillId}</small>` : ""}</td>
+          <td><button type="button" class="small-btn" onclick="requestRefill(${idx})">Refill</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.requestRefill = async function(idx) {
+      const item = orders[idx];
+      if (!item) return;
+
+      if (CONFIG.API_KEY && CONFIG.API_KEY !== "YOUR_SOCIALFANSS_API_KEY" && item.supplierOrderId) {
+        try {
+          const data = await callSupplierApi({ action: "refill", order: item.supplierOrderId });
+          if (data && data.refill) {
+            item.refillId = data.refill;
+            item.status = "Refill Requested";
+            saveState();
+            setStatus(`Refill लग गया! Refill ID: ${data.refill}`);
+            return;
+          }
+        } catch (err) {
+          // Browser CORS/network block होने पर local log कर देंगे
+        }
+      }
+
+      item.refillId = item.refillId || Math.floor(10000 + Math.random() * 90000);
+      item.status = "Refill Requested (Local)";
+      saveState();
+      setStatus(`Order #${item.id} के लिए Refill ID #${item.refillId} दर्ज हो गई है।`);
+    };
+
+    document.getElementById("addBalanceBtn").addEventListener("click", () => {
+      const amt = parseFloat(document.getElementById("addAmountInput").value);
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!amt || amt <= 0) {
+        setStatus("कृपया सही राशि (₹) डालें।");
+        return;
+      }
+      balance += amt;
+      document.getElementById("addAmountInput").value = "";
+      document.getElementById("utrInput").value = "";
+      saveState();
+      setStatus(`₹${amt.toFixed(2)} बैलेंस जुड़ गया${utr ? ` (Note/UTR: ${utr})` : ""}.`);
+    });
+
+    document.getElementById("checkApiBtn").addEventListener("click", async () => {
+      if (!CONFIG.API_KEY || CONFIG.API_KEY === "YOUR_SOCIALFANSS_API_KEY") {
+        setStatus("पहले CONFIG.API_KEY में अपनी असली SocialFanss API Key डालें।");
+        return;
+      }
+      setStatus("Supplier API चेक हो रही है...");
+      try {
+        const res = await callSupplierApi({ action: "balance" });
+        setStatus("API Response:\n" + JSON.stringify(res, null, 2));
+      } catch (err) {
+        setStatus("Browser से सीधी API कॉल ब्लॉक हुई (CORS/Network)। Live server/proxy के बिना static browser से कभी-कभी direct POST रुक जाता है।");
+      }
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = getSelectedService();
+      const link = linkInput.value.trim();
+      const qty = Number(qtyInput.value);
+
+      if (!link) {
+        setStatus("कृपया लिंक या @username डालें।");
+        return;
+      }
+      if (qty < s.min || qty > s.max) {
+        setStatus(`Quantity ${s.min} से ${s.max} के बीच होनी चाहिए।`);
+        return;
+      }
+
+      const cost = calcCost(s, qty);
+      if (balance < cost) {
+        setStatus(`बैलेंस कम है! ज़रूरी: ₹${cost.toFixed(2)}, उपलब्ध: ₹${balance.toFixed(2)}। पहले Haquedeepika@fam पर पेमेंट करके बैलेंस जोड़ें।`);
+        return;
+      }
+
+      let supplierOrderId = null;
+      let orderStatus = "Pending (Local)";
+
+      if (CONFIG.API_KEY && CONFIG.API_KEY !== "YOUR_SOCIALFANSS_API_KEY") {
+        try {
+          const apiRes = await callSupplierApi({
+            action: "add",
+            service: s.id,
+            link: link,
+            quantity: qty
+          });
+          if (apiRes && apiRes.order) {
+            supplierOrderId = apiRes.order;
+            orderStatus = "Sent to Supplier";
+          } else {
+            setStatus("Supplier API Reply:\n" + JSON.stringify(apiRes, null, 2));
+          }
+        } catch (err) {
+          orderStatus = "Queued (CORS/Direct Blocked)";
+        }
+      }
+
+      balance -= cost;
+      const newOrder = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        supplierOrderId,
+        serviceId: s.id,
+        serviceName: s.name,
+        link,
+        quantity: qty,
+        amount: cost,
+        status: orderStatus,
+        refillId: null
+      };
+
+      orders.unshift(newOrder);
+      saveState();
+      linkInput.value = "";
+      setStatus(`ऑर्डर #${newOrder.id} लग गया! कटा बैलेंस: ₹${cost.toFixed(2)} | Status: ${orderStatus}`);
+    });
+
+    catFilter.addEventListener("change", () => {
+      renderServices();
+    });
+    serviceSelect.addEventListener("change", updateSummary);
+    qtyInput.addEventListener("input", updateSummary);
+
+    function renderAll() {
+      renderServices();
+      renderOrders();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
